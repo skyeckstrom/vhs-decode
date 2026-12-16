@@ -32,15 +32,19 @@ fix/vhs_decode/field-start-miss-backoff
 # after a recording ends is crossed at ~4% of real time (Movie_12: ~30 h of nothing after
 # 16.5 min of picture). Steps grow after 10 misses in a row, up to 100 ms; reset on a find.
 
-compat/vhs_decode/jsondumper-unbounded-field-retention
+fix/vhs_decode/jsondumper-unbounded-field-retention
 
-# ^ NOT an upstream PR -- a develop-only shim paired with the lddecode-deltas.txt entry of
-# the same slug. 6e523e87 (oyvindln) changed JSONDumper's .tbc.json.tmp replace to
-# _atomic_replace_with_retry(); the streaming fix deletes that replace outright, so the
-# two conflict whatever the fix looks like. This puts happycube's os.replace() line back
-# so the ld-decode delta applies as it does on happycube, then removes it. Drop both lines
-# together: on its own this branch would undo the SMB retry for the old rewrite path.
-# If oyvindln's lddecode/ resync makes this fail to rebase, delete both entries.
+# ^ JSONDumper kept every field's serialized JSON for the life of the decode and rewrote
+# the whole .tbc.json from that list every 500 fields: writer memory grew ~300 bytes per
+# field (~130 MB on a 3-hour tape) and write volume grew with the square of the capture
+# length. It streams the records now. This is what killed Movie_9 at ~93% of a 35-hour
+# decode -- the container cgroup OOM-killer reaped vhs-decode, not the host. Not filed
+# upstream until Movie_9 re-decodes clean on it.
+#
+# It began as fix/ld_decode/<slug> (lddecode-deltas.txt) plus a develop-only compat shim
+# here. happycube's main has since removed JSONDumper (lddecode/utils.py is a shim there
+# and .tbc.json gave way to SQLite), so the code now lives only on oyvindln's lineage and
+# the fix is rooted on upstream/vhs_decode as one commit, replacing both entries.
 
 # fix/vhs_decode/ire0-hsync-divide-by-zero merged upstream as oyvindln/vhs-decode#340 on
 # 2026-07-20 and was dropped from this manifest.

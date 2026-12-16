@@ -57,7 +57,10 @@ overlay we interface with most.
   and listed in `develop-deltas.txt` (which replays first) restores happycube's version of the
   contested lines, so the ld-decode delta applies unchanged and the branch can stay clean for
   happycube. It shares the slug of the delta it serves, and the two manifest entries are added
-  and dropped together.
+  and dropped together. If happycube later removes the code the fix touches while oyvindln
+  still carries it, the fix has no happycube PR left to serve: fold the shim and the fix into
+  one `fix/vhs_decode/<slug>` commit rooted on `upstream/vhs_decode`, list that in
+  `develop-deltas.txt`, and drop both old entries.
 
 **Only the branches above are kept.** Forking copies *all* of upstream's branches; those inherited
 branches are not retained here, so every branch in this repo is unambiguously ours. The two delta
